@@ -1,6 +1,4 @@
-// Add your own OpenWeatherMap API key here. Never publish a real key in a public repo.
-const API_KEY = "YOUR_OPENWEATHERMAP_API_KEY";
-const API_BASE_URL = "https://api.openweathermap.org/data/2.5/weather";
+const API_BASE_URL = "/api/weather";
 
 const searchForm = document.querySelector("#search-form");
 const cityInput = document.querySelector("#city-input");
@@ -27,37 +25,33 @@ searchForm.addEventListener("submit", (event) => {
   const city = cityInput.value.trim();
 
   if (city) {
-    getWeather(`q=${encodeURIComponent(city)}`);
+    getWeather(`city=${encodeURIComponent(city)}`);
   }
 });
 
 locationButton.addEventListener("click", useCurrentLocation);
 
 /**
- * Fetch current weather data using a query accepted by OpenWeatherMap,
- * such as a city name or latitude/longitude.
+ * Fetch current weather data from the backend /api/weather endpoint
+ * using either a city name or latitude/longitude coordinates.
  */
 async function getWeather(query) {
-  if (!hasApiKey()) {
-    showError("Add your OpenWeatherMap API key in script.js to get started.");
-    setLoading(false);
-    return;
-  }
-
   setLoading(true);
   clearError();
 
   try {
-    const response = await fetch(
-      `${API_BASE_URL}?${query}&appid=${encodeURIComponent(API_KEY)}&units=metric`
-    );
+    const response = await fetch(`${API_BASE_URL}?${query}`);
 
     if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+      if (errorData && errorData.error) {
+        throw new Error(errorData.error);
+      }
       if (response.status === 404) {
         throw new Error("We couldn't find that place. Check the spelling and try again.");
       }
-      if (response.status === 401) {
-        throw new Error("Your API key was rejected. Check that it is correct and activated.");
+      if (response.status === 400) {
+        throw new Error("Please enter a valid city name and try again.");
       }
       throw new Error("Weather data is temporarily unavailable. Please try again.");
     }
@@ -75,10 +69,6 @@ async function getWeather(query) {
   }
 }
 
-function hasApiKey() {
-  return API_KEY && API_KEY !== "YOUR_OPENWEATHERMAP_API_KEY";
-}
-
 function useCurrentLocation() {
   clearError();
 
@@ -90,7 +80,9 @@ function useCurrentLocation() {
   setLoading(true);
   navigator.geolocation.getCurrentPosition(
     ({ coords }) => {
-      getWeather(`lat=${coords.latitude}&lon=${coords.longitude}`);
+      getWeather(
+        `lat=${encodeURIComponent(coords.latitude)}&lon=${encodeURIComponent(coords.longitude)}`
+      );
     },
     (error) => {
       setLoading(false);

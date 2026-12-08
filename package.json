@@ -1,0 +1,24 @@
+{
+  "name": "atmos-weather-dashboard",
+  "version": "1.0.0",
+  "description": "Atmos — Weather Dashboard powered by Node.js, Express, and OpenWeatherMap",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "weather",
+    "dashboard",
+    "express",
+    "openweathermap",
+    "atmos"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  }
+}
